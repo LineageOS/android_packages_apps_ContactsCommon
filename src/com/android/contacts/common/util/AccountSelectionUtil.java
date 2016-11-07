@@ -18,6 +18,7 @@
 
 package com.android.contacts.common.util;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
@@ -246,7 +247,14 @@ public class AccountSelectionUtil {
         }
         mVCardShare = false;
         mPath = null;
-        context.startActivity(importIntent);
+        if (context instanceof Activity) {
+            // Use startActivityForResult() so that ImportVCardActivity can verify via
+            // getCallingActivity() that the import was started from within this app,
+            // and skip the confirmation dialog.
+            ((Activity) context).startActivityForResult(importIntent, 0);
+        } else {
+            context.startActivity(importIntent);
+        }
     }
 
     public static class SimSelectedListener
